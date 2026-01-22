@@ -1,0 +1,108 @@
+/* Variables de color y gradientes */
+:root {
+    --primary-gradient: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%);
+    --accent-color: #4e54c8;
+    --bg-light: #f4f7f6;
+    --text-dark: #2d3748;
+    --border-color: #e2e8f0;
+}
+
+body {
+    background-color: var(--bg-light);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text-dark);
+}
+
+/* Cabecera Estilo Hero */
+.main-header {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 3rem 0;
+    margin-bottom: 2rem;
+    border-radius: 0 0 40px 40px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Tarjetas y Secciones */
+.card {
+    border: none;
+    border-radius: 15px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    background-color: transparent !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    padding: 1.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-header i {
+    color: var(--accent-color);
+    font-size: 1.4rem;
+}
+
+/* Campos de Formulario */
+.form-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #4a5568;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-control, .form-select {
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border-color);
+}
+
+.form-control:focus {
+    border-color: #8f94fb;
+    box-shadow: 0 0 0 3px rgba(143, 148, 251, 0.2);
+}
+
+/* Contenedores de Multiselección (Idiomas/Alergias) */
+.checkbox-container { 
+    max-height: 160px; 
+    overflow-y: auto; 
+    border: 1px solid var(--border-color);
+    padding: 15px;
+    background-color: #f8fafc;
+    border-radius: 10px;
+}
+
+/* Botón de envío */
+.btn-submit {
+    background: var(--primary-gradient);
+    border: none;
+    padding: 1rem;
+    border-radius: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.btn-submit:hover {
+    opacity: 0.9;
+    transform: scale(1.01);
+    box-shadow: 0 5px 15px rgba(78, 84, 200, 0.4);
+}
+
+/* Estilos para el Resumen en el Modal */
+.resumen-section {
+    border-left: 4px solid var(--accent-color);
+    padding-left: 15px;
+    margin-bottom: 20px;
+}

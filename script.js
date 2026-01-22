@@ -1,5 +1,5 @@
 /**
- * 4. USO DE PROTOTYPE: CLASE ALUMNO Y MÉTODOS
+ * CLASES Y PROTOTIPOS
  */
 function Alumno() {
     this.datosPersonales = {};
@@ -12,28 +12,22 @@ function Alumno() {
 Alumno.prototype.obtenerHTMLResumen = function() {
     const f = this.familiares[0];
     return `
-        <div class="p-2">
-            <h5 class="text-primary border-bottom">1. Alumno</h5>
-            <p><strong>Nombre:</strong> ${this.datosPersonales.nombre} ${this.datosPersonales.apellidos} (${this.datosPersonales.nif})<br>
-               <strong>Idiomas:</strong> ${this.datosPersonales.idiomas.join(', ') || 'Ninguno'}</p>
-            
-            <h5 class="text-secondary border-bottom mt-3">2. Familiar</h5>
-            <p><strong>Nombre:</strong> ${f.nombre} ${f.apellidos}<br>
-               <strong>Profesión:</strong> ${f.profesion} | <strong>Ciudad Nac:</strong> ${f.ciudadNac}</p>
-            
-            <h5 class="text-success border-bottom mt-3">3. Dirección</h5>
-            <p>${this.direccion.calle}, ${this.direccion.poblacion} (${this.direccion.pais})</p>
-            
-            <h5 class="text-info border-bottom mt-3">4. Académico</h5>
-            <p><strong>Colegio:</strong> ${this.academicos.colegio}<br>
-               <strong>Idiomas estudiados:</strong> ${this.academicos.idiomas.join(', ')}</p>
+        <div class="resumen-section">
+            <h6 class="text-primary fw-bold text-uppercase small">Estudiante</h6>
+            <p class="mb-1"><strong>${this.datosPersonales.nombre} ${this.datosPersonales.apellidos}</strong> (${this.datosPersonales.nif})</p>
+            <p class="small text-muted">Idiomas: ${this.datosPersonales.idiomas.join(', ') || 'Ninguno'}</p>
+        </div>
+        <div class="resumen-section">
+            <h6 class="text-secondary fw-bold text-uppercase small">Responsable</h6>
+            <p class="mb-0">${f.nombre} ${f.apellidos} - ${f.profesion}</p>
+        </div>
+        <div class="resumen-section">
+            <h6 class="text-success fw-bold text-uppercase small">Dirección</h6>
+            <p class="small mb-0">${this.direccion.calle}, ${this.direccion.poblacion} (${this.direccion.pais})</p>
         </div>
     `;
 };
 
-/**
- * 3. PATRÓN BUILDER CON PROTOTYPE
- */
 function AlumnoBuilder() {
     this.alumno = new Alumno();
 }
@@ -68,22 +62,20 @@ AlumnoBuilder.prototype.build = function() {
 };
 
 /**
- * 1. CARGA JSON Y GENERACIÓN DINÁMICA
+ * LÓGICA DE CARGA Y EVENTOS
  */
 let db = {};
 
-// Función para crear Checkboxes dinámicos
 function crearCheckboxes(containerId, lista, nombreGrupo) {
     const container = document.getElementById(containerId);
     if (!container) return;
     container.innerHTML = ''; 
-    
     lista.forEach((item, index) => {
         const div = document.createElement('div');
-        div.className = 'form-check form-check-inline';
+        div.className = 'form-check form-check-inline mb-2';
         div.innerHTML = `
             <input class="form-check-input check-${nombreGrupo}" type="checkbox" value="${item}" id="${nombreGrupo}-${index}">
-            <label class="form-check-label" for="${nombreGrupo}-${index}">${item}</label>
+            <label class="form-check-label small" for="${nombreGrupo}-${index}">${item}</label>
         `;
         container.appendChild(div);
     });
@@ -103,6 +95,7 @@ async function cargarDatos() {
         
         const llenarSelect = (id, lista) => {
             const sel = document.getElementById(id);
+            if (!sel) return;
             sel.innerHTML = '<option value="">Seleccione...</option>';
             lista.forEach(i => {
                 const o = document.createElement('option');
@@ -111,7 +104,6 @@ async function cargarDatos() {
             });
         };
 
-        // Llenar selects simples
         llenarSelect('lenguaMaterna', db.idiomas);
         llenarSelect('fProfesion', db.profesiones);
         llenarSelect('fLengua', db.idiomas);
@@ -119,18 +111,16 @@ async function cargarDatos() {
         llenarSelect('nivelSolicitado', db.nivelesEstudio);
         llenarSelect('pais', db.ubicaciones.map(u => u.pais));
 
-        // Ciudad de nacimiento familiar
         const todasCiudades = db.ubicaciones.flatMap(p => p.ciudades.map(c => c.nombre));
         llenarSelect('fCiudadNac', todasCiudades);
 
-        // GENERAR CHECKBOXES (Mejora de UX)
         crearCheckboxes('container-idiomasConocidos', db.idiomas, 'alumno-ids');
         crearCheckboxes('container-fIdiomas', db.idiomas, 'familiar-ids');
         crearCheckboxes('container-idiomasEstudiados', db.idiomas, 'acad-ids');
         crearCheckboxes('container-alergias', db.alergias, 'med-ids');
 
         configurarUbicaciones();
-    } catch (err) { console.error("Error cargando JSON", err); }
+    } catch (err) { console.error("Error", err); }
 }
 
 function configurarUbicaciones() {
@@ -140,7 +130,7 @@ function configurarUbicaciones() {
 
     pSel.addEventListener('change', () => {
         const p = db.ubicaciones.find(x => x.pais === pSel.value);
-        cSel.innerHTML = '<option value="">Seleccione...</option>';
+        cSel.innerHTML = '<option value="">Ciudad...</option>';
         bSel.disabled = true;
         if (p) {
             p.ciudades.forEach(c => {
@@ -155,7 +145,7 @@ function configurarUbicaciones() {
     cSel.addEventListener('change', () => {
         const p = db.ubicaciones.find(x => x.pais === pSel.value);
         const c = p.ciudades.find(x => x.nombre === cSel.value);
-        bSel.innerHTML = '<option value="">Seleccione...</option>';
+        bSel.innerHTML = '<option value="">Población...</option>';
         if (c) {
             c.poblaciones.forEach(pop => {
                 const o = document.createElement('option');
@@ -167,9 +157,6 @@ function configurarUbicaciones() {
     });
 }
 
-/**
- * 2. VALIDACIÓN Y ENVÍO
- */
 document.getElementById('formAlumno').addEventListener('submit', function(e) {
     e.preventDefault();
     
@@ -178,18 +165,16 @@ document.getElementById('formAlumno').addEventListener('submit', function(e) {
     const cp = document.getElementById('cp');
     let ok = true;
 
-    // Validar NIFs
-    if (!validarNIF(nifA.value)) { nifA.setCustomValidity("Error"); ok = false; } else nifA.setCustomValidity("");
-    if (!validarNIF(nifF.value)) { nifF.setCustomValidity("Error"); ok = false; } else nifF.setCustomValidity("");
-    if (!/^\d{5}$/.test(cp.value)) { cp.setCustomValidity("Error"); ok = false; } else cp.setCustomValidity("");
+    if (!validarNIF(nifA.value)) { nifA.setCustomValidity("Invalid"); ok = false; } else nifA.setCustomValidity("");
+    if (!validarNIF(nifF.value)) { nifF.setCustomValidity("Invalid"); ok = false; } else nifF.setCustomValidity("");
+    if (!/^\d{5}$/.test(cp.value)) { cp.setCustomValidity("Invalid"); ok = false; } else cp.setCustomValidity("");
 
-    // Validar que al menos un idioma/alergia obligatorio esté marcado
     const idsAlumno = Array.from(document.querySelectorAll('.check-alumno-ids:checked')).map(c => c.value);
     const idsFam = Array.from(document.querySelectorAll('.check-familiar-ids:checked')).map(c => c.value);
     const idsAcad = Array.from(document.querySelectorAll('.check-acad-ids:checked')).map(c => c.value);
 
     if (idsAlumno.length === 0 || idsFam.length === 0 || idsAcad.length === 0) {
-        alert("Por favor, selecciona al menos un idioma en las secciones obligatorias.");
+        alert("Selecciona al menos un idioma en las secciones obligatorias.");
         ok = false;
     }
 

@@ -1,0 +1,30 @@
+{
+  "idiomas": ["Español", "Inglés", "Francés", "Alemán", "Chino", "Italiano"],
+  "profesiones": ["Ingeniero", "Docente", "Informático", "Médico", "Autónomo", "Otros"],
+  "nivelesEstudio": ["Primaria", "Secundaria", "Bachillerato", "Grado Medio", "Grado Superior", "Grado Universitario"],
+  "alergias": ["Polen", "Lactosa", "Gluten", "Ácaros", "Frutos Secos"],
+  "ubicaciones": [
+    {
+      "pais": "España",
+      "ciudades": [
+        {
+          "nombre": "Madrid",
+          "poblaciones": ["Alcobendas", "Móstoles", "Madrid Centro"]
+        },
+        {
+          "nombre": "Sevilla",
+          "poblaciones": ["Utrera", "Aznalcazar", "Cantillana"]
+        }
+      ]
+    },
+    {
+      "pais": "Italia",
+      "ciudades": [
+        {
+          "nombre": "Roma",
+          "poblaciones": ["Agosta", "Anzio"]
+        }
+      ]
+    }
+  ]
+}

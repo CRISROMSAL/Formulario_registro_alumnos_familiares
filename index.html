@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario Oficial de Alta - Alumno</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card-header { font-weight: bold; }
+        select[multiple] { height: 100px; }
+        .is-invalid-nif { border-color: #dc3545; }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <h2 class="text-center mb-4">Registro de Nuevo Alumno</h2>
+        <form id="formAlumno" class="needs-validation" novalidate>
+            
+            <section class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">1. Datos del Alumno</div>
+                <div class="card-body row g-3">
+                    <div class="col-md-4"><label class="form-label">Nombre *</label><input type="text" id="nombre" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label">Apellidos *</label><input type="text" id="apellidos" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label">NIF *</label><input type="text" id="nif" class="form-control" placeholder="12345678Z" required></div>
+                    <div class="col-md-6"><label class="form-label">Lengua materna *</label><select id="lenguaMaterna" class="form-select" required></select></div>
+                    <div class="col-md-6"><label class="form-label">Idiomas conocidos (Multiselección) *</label><select id="idiomasConocidos" class="form-select" multiple required></select></div>
+                </div>
+            </section>
+
+            <section class="card mb-4 shadow-sm">
+                <div class="card-header bg-secondary text-white">2. Familiares Asociados</div>
+                <div class="card-body row g-3">
+                    <div class="col-md-4"><label class="form-label">Nombre *</label><input type="text" id="fNombre" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label">Apellidos *</label><input type="text" id="fApellidos" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label">NIF *</label><input type="text" id="fNif" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label">Profesión *</label><select id="fProfesion" class="form-select" required></select></div>
+                    <div class="col-md-4"><label class="form-label">Ciudad de nacimiento *</label><select id="fCiudadNac" class="form-select" required></select></div>
+                    <div class="col-md-4"><label class="form-label">Lengua materna *</label><select id="fLengua" class="form-select" required></select></div>
+                    <div class="col-md-12"><label class="form-label">Idiomas conocidos (Multiselección) *</label><select id="fIdiomas" class="form-select" multiple required></select></div>
+                </div>
+            </section>
+
+            <section class="card mb-4 shadow-sm">
+                <div class="card-header bg-success text-white">3. Dirección Actual</div>
+                <div class="card-body row g-3">
+                    <div class="col-md-4"><label class="form-label">País *</label><select id="pais" class="form-select" required></select></div>
+                    <div class="col-md-4"><label class="form-label">Ciudad *</label><select id="ciudad" class="form-select" required disabled></select></div>
+                    <div class="col-md-4"><label class="form-label">Población *</label><select id="poblacion" class="form-select" required disabled></select></div>
+                    <div class="col-md-9"><label class="form-label">Dirección completa *</label><input type="text" id="direccion" class="form-control" required></div>
+                    <div class="col-md-3"><label class="form-label">Código postal *</label><input type="text" id="cp" class="form-control" required></div>
+                </div>
+            </section>
+
+            <section class="card mb-4 shadow-sm">
+                <div class="card-header bg-info text-white">4. Datos Académicos</div>
+                <div class="card-body row g-3">
+                    <div class="col-md-6"><label class="form-label">Colegio de procedencia *</label><input type="text" id="colegio" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label">Nivel de estudios alcanzado *</label><select id="nivelAlcanzado" class="form-select" required></select></div>
+                    <div class="col-md-6"><label class="form-label">Idiomas estudiados (Multiselección) *</label><select id="idiomasEstudiados" class="form-select" multiple required></select></div>
+                    <div class="col-md-6"><label class="form-label">Nivel de estudio solicitado *</label><select id="nivelSolicitado" class="form-select" required></select></div>
+                </div>
+            </section>
+
+            <section class="card mb-4 shadow-sm">
+                <div class="card-header bg-warning">5. Información Médica</div>
+                <div class="card-body row g-3">
+                    <div class="col-md-6"><label class="form-label">Alergias (Opcional)</label><select id="alergias" class="form-select" multiple></select></div>
+                    <div class="col-md-6"><label class="form-label">Medicación actual (Opcional)</label><textarea id="medicacion" class="form-control" rows="3"></textarea></div>
+                </div>
+            </section>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 shadow mb-5">Finalizar Registro</button>
+        </form>
+    </div>
+
+    <div class="modal fade" id="resumenModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white"><h5 class="modal-title">Resumen de Datos Ingresados</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body" id="modalBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

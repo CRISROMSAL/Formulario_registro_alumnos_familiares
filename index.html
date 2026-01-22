@@ -7,8 +7,16 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         .card-header { font-weight: bold; }
-        select[multiple] { height: 100px; }
-        .is-invalid-nif { border-color: #dc3545; }
+        /* Estilo para que los contenedores de checkbox no crezcan infinito */
+        .checkbox-container { 
+            max-height: 150px; 
+            overflow-y: auto; 
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            background-color: white;
+            border-radius: 0.375rem;
+        }
+        .form-check-inline { margin-right: 1rem; }
     </style>
 </head>
 <body class="bg-light">
@@ -23,7 +31,10 @@
                     <div class="col-md-4"><label class="form-label">Apellidos *</label><input type="text" id="apellidos" class="form-control" required></div>
                     <div class="col-md-4"><label class="form-label">NIF *</label><input type="text" id="nif" class="form-control" placeholder="12345678Z" required></div>
                     <div class="col-md-6"><label class="form-label">Lengua materna *</label><select id="lenguaMaterna" class="form-select" required></select></div>
-                    <div class="col-md-6"><label class="form-label">Idiomas conocidos (Multiselección) *</label><select id="idiomasConocidos" class="form-select" multiple required></select></div>
+                    <div class="col-md-6">
+                        <label class="form-label">Idiomas conocidos *</label>
+                        <div id="container-idiomasConocidos" class="checkbox-container"></div>
+                    </div>
                 </div>
             </section>
 
@@ -36,7 +47,10 @@
                     <div class="col-md-4"><label class="form-label">Profesión *</label><select id="fProfesion" class="form-select" required></select></div>
                     <div class="col-md-4"><label class="form-label">Ciudad de nacimiento *</label><select id="fCiudadNac" class="form-select" required></select></div>
                     <div class="col-md-4"><label class="form-label">Lengua materna *</label><select id="fLengua" class="form-select" required></select></div>
-                    <div class="col-md-12"><label class="form-label">Idiomas conocidos (Multiselección) *</label><select id="fIdiomas" class="form-select" multiple required></select></div>
+                    <div class="col-md-12">
+                        <label class="form-label">Idiomas conocidos *</label>
+                        <div id="container-fIdiomas" class="checkbox-container" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+                    </div>
                 </div>
             </section>
 
@@ -56,7 +70,10 @@
                 <div class="card-body row g-3">
                     <div class="col-md-6"><label class="form-label">Colegio de procedencia *</label><input type="text" id="colegio" class="form-control" required></div>
                     <div class="col-md-6"><label class="form-label">Nivel de estudios alcanzado *</label><select id="nivelAlcanzado" class="form-select" required></select></div>
-                    <div class="col-md-6"><label class="form-label">Idiomas estudiados (Multiselección) *</label><select id="idiomasEstudiados" class="form-select" multiple required></select></div>
+                    <div class="col-md-6">
+                        <label class="form-label">Idiomas estudiados *</label>
+                        <div id="container-idiomasEstudiados" class="checkbox-container"></div>
+                    </div>
                     <div class="col-md-6"><label class="form-label">Nivel de estudio solicitado *</label><select id="nivelSolicitado" class="form-select" required></select></div>
                 </div>
             </section>
@@ -64,7 +81,10 @@
             <section class="card mb-4 shadow-sm">
                 <div class="card-header bg-warning">5. Información Médica</div>
                 <div class="card-body row g-3">
-                    <div class="col-md-6"><label class="form-label">Alergias (Opcional)</label><select id="alergias" class="form-select" multiple></select></div>
+                    <div class="col-md-6">
+                        <label class="form-label">Alergias (Opcional)</label>
+                        <div id="container-alergias" class="checkbox-container"></div>
+                    </div>
                     <div class="col-md-6"><label class="form-label">Medicación actual (Opcional)</label><textarea id="medicacion" class="form-control" rows="3"></textarea></div>
                 </div>
             </section>
@@ -76,7 +96,7 @@
     <div class="modal fade" id="resumenModal" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
-                <div class="modal-header bg-dark text-white"><h5 class="modal-title">Resumen de Datos Ingresados</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-header bg-dark text-white"><h5 class="modal-title">Resumen de Registro</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
                 <div class="modal-body" id="modalBody"></div>
             </div>
         </div>

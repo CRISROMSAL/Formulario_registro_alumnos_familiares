@@ -9,31 +9,30 @@ function Alumno() {
     this.medicos = {};
 }
 
-// Método Prototipado para generar el resumen (Requisito 5 funcional)
 Alumno.prototype.obtenerHTMLResumen = function() {
     const f = this.familiares[0];
     return `
         <div class="p-2">
-            <h5 class="text-primary border-bottom">Datos del Alumno</h5>
-            <p><strong>Nombre completo:</strong> ${this.datosPersonales.nombre} ${this.datosPersonales.apellidos}<br>
-               <strong>NIF:</strong> ${this.datosPersonales.nif} | <strong>Lengua:</strong> ${this.datosPersonales.lengua}</p>
+            <h5 class="text-primary border-bottom">1. Alumno</h5>
+            <p><strong>Nombre:</strong> ${this.datosPersonales.nombre} ${this.datosPersonales.apellidos} (${this.datosPersonales.nif})<br>
+               <strong>Idiomas:</strong> ${this.datosPersonales.idiomas.join(', ') || 'Ninguno'}</p>
             
-            <h5 class="text-secondary border-bottom mt-3">Familiar Principal</h5>
-            <p><strong>Familiar:</strong> ${f.nombre} ${f.apellidos}<br>
+            <h5 class="text-secondary border-bottom mt-3">2. Familiar</h5>
+            <p><strong>Nombre:</strong> ${f.nombre} ${f.apellidos}<br>
                <strong>Profesión:</strong> ${f.profesion} | <strong>Ciudad Nac:</strong> ${f.ciudadNac}</p>
             
-            <h5 class="text-success border-bottom mt-3">Dirección de Contacto</h5>
-            <p>${this.direccion.calle}<br>${this.direccion.poblacion}, ${this.direccion.ciudad} (${this.direccion.pais}) - CP: ${this.direccion.cp}</p>
+            <h5 class="text-success border-bottom mt-3">3. Dirección</h5>
+            <p>${this.direccion.calle}, ${this.direccion.poblacion} (${this.direccion.pais})</p>
             
-            <h5 class="text-info border-bottom mt-3">Datos Académicos</h5>
+            <h5 class="text-info border-bottom mt-3">4. Académico</h5>
             <p><strong>Colegio:</strong> ${this.academicos.colegio}<br>
-               <strong>Nivel solicitado:</strong> ${this.academicos.nivelSoli}</p>
+               <strong>Idiomas estudiados:</strong> ${this.academicos.idiomas.join(', ')}</p>
         </div>
     `;
 };
 
 /**
- * 3. CONSTRUCCIÓN DEL OBJETO CON PATRÓN BUILDER (Prototipado)
+ * 3. PATRÓN BUILDER CON PROTOTYPE
  */
 function AlumnoBuilder() {
     this.alumno = new Alumno();
@@ -69,96 +68,107 @@ AlumnoBuilder.prototype.build = function() {
 };
 
 /**
- * 1. CARGA DE DATOS DESDE JSON Y LÓGICA FUNCIONAL
+ * 1. CARGA JSON Y GENERACIÓN DINÁMICA
  */
 let db = {};
 
-// Validación Algorítmica del NIF (Requisito 2)
-function validarFormatoNIF(nif) {
+// Función para crear Checkboxes dinámicos
+function crearCheckboxes(containerId, lista, nombreGrupo) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = ''; 
+    
+    lista.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'form-check form-check-inline';
+        div.innerHTML = `
+            <input class="form-check-input check-${nombreGrupo}" type="checkbox" value="${item}" id="${nombreGrupo}-${index}">
+            <label class="form-check-label" for="${nombreGrupo}-${index}">${item}</label>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function validarNIF(nif) {
     const letras = "TRWAGMYFPDXBNJZSQVHLCKE";
     if (!/^\d{8}[A-Z]$/i.test(nif)) return false;
     const num = parseInt(nif.substring(0, 8), 10);
     return nif.charAt(8).toUpperCase() === letras.charAt(num % 23);
 }
 
-async function inicializarFormulario() {
+async function cargarDatos() {
     try {
-        const respuesta = await fetch('data.json');
-        db = await respuesta.json();
-        poblarSelects();
-        configurarEventosCascada();
-    } catch (e) { console.error("Error cargando JSON: ", e); }
-}
-
-function poblarSelects() {
-    const helperLlenar = (id, lista) => {
-        const select = document.getElementById(id);
-        select.innerHTML = '<option value="">Seleccione...</option>';
-        lista.forEach(item => {
-            const opt = document.createElement('option');
-            opt.value = opt.textContent = item;
-            select.appendChild(opt);
-        });
-    };
-
-    // Poblar según Requisito Funcional 1
-    helperLlenar('lenguaMaterna', db.idiomas);
-    helperLlenar('idiomasConocidos', db.idiomas);
-    helperLlenar('fProfesion', db.profesiones);
-    helperLlenar('fLengua', db.idiomas);
-    helperLlenar('fIdiomas', db.idiomas);
-    helperLlenar('nivelAlcanzado', db.nivelesEstudio);
-    helperLlenar('nivelSolicitado', db.nivelesEstudio);
-    helperLlenar('idiomasEstudiados', db.idiomas);
-    helperLlenar('alergias', db.alergias);
-
-    // Ciudad de nacimiento (Requisito Anexo 2: desde JSON)
-    const todasCiudades = db.ubicaciones.flatMap(p => p.ciudades.map(c => c.nombre));
-    helperLlenar('fCiudadNac', todasCiudades);
-
-    // Países iniciales
-    helperLlenar('pais', db.ubicaciones.map(u => u.pais));
-}
-
-function configurarEventosCascada() {
-    const paisSel = document.getElementById('pais');
-    const ciudadSel = document.getElementById('ciudad');
-    const poblacionSel = document.getElementById('poblacion');
-
-    paisSel.addEventListener('change', function() {
-        const pData = db.ubicaciones.find(u => u.pais === this.value);
-        ciudadSel.innerHTML = '<option value="">Seleccione...</option>';
-        poblacionSel.innerHTML = '<option value="">Seleccione ciudad...</option>';
-        poblacionSel.disabled = true;
+        const res = await fetch('data.json');
+        db = await res.json();
         
-        if (pData) {
-            pData.ciudades.forEach(c => {
+        const llenarSelect = (id, lista) => {
+            const sel = document.getElementById(id);
+            sel.innerHTML = '<option value="">Seleccione...</option>';
+            lista.forEach(i => {
+                const o = document.createElement('option');
+                o.value = o.textContent = i;
+                sel.appendChild(o);
+            });
+        };
+
+        // Llenar selects simples
+        llenarSelect('lenguaMaterna', db.idiomas);
+        llenarSelect('fProfesion', db.profesiones);
+        llenarSelect('fLengua', db.idiomas);
+        llenarSelect('nivelAlcanzado', db.nivelesEstudio);
+        llenarSelect('nivelSolicitado', db.nivelesEstudio);
+        llenarSelect('pais', db.ubicaciones.map(u => u.pais));
+
+        // Ciudad de nacimiento familiar
+        const todasCiudades = db.ubicaciones.flatMap(p => p.ciudades.map(c => c.nombre));
+        llenarSelect('fCiudadNac', todasCiudades);
+
+        // GENERAR CHECKBOXES (Mejora de UX)
+        crearCheckboxes('container-idiomasConocidos', db.idiomas, 'alumno-ids');
+        crearCheckboxes('container-fIdiomas', db.idiomas, 'familiar-ids');
+        crearCheckboxes('container-idiomasEstudiados', db.idiomas, 'acad-ids');
+        crearCheckboxes('container-alergias', db.alergias, 'med-ids');
+
+        configurarUbicaciones();
+    } catch (err) { console.error("Error cargando JSON", err); }
+}
+
+function configurarUbicaciones() {
+    const pSel = document.getElementById('pais');
+    const cSel = document.getElementById('ciudad');
+    const bSel = document.getElementById('poblacion');
+
+    pSel.addEventListener('change', () => {
+        const p = db.ubicaciones.find(x => x.pais === pSel.value);
+        cSel.innerHTML = '<option value="">Seleccione...</option>';
+        bSel.disabled = true;
+        if (p) {
+            p.ciudades.forEach(c => {
                 const o = document.createElement('option');
                 o.value = o.textContent = c.nombre;
-                ciudadSel.appendChild(o);
+                cSel.appendChild(o);
             });
-            ciudadSel.disabled = false;
+            cSel.disabled = false;
         }
     });
 
-    ciudadSel.addEventListener('change', function() {
-        const pData = db.ubicaciones.find(u => u.pais === paisSel.value);
-        const cData = pData.ciudades.find(c => c.nombre === this.value);
-        poblacionSel.innerHTML = '<option value="">Seleccione...</option>';
-        
-        if (cData) {
-            cData.poblaciones.forEach(p => {
+    cSel.addEventListener('change', () => {
+        const p = db.ubicaciones.find(x => x.pais === pSel.value);
+        const c = p.ciudades.find(x => x.nombre === cSel.value);
+        bSel.innerHTML = '<option value="">Seleccione...</option>';
+        if (c) {
+            c.poblaciones.forEach(pop => {
                 const o = document.createElement('option');
-                o.value = o.textContent = p;
-                poblacionSel.appendChild(o);
+                o.value = o.textContent = pop;
+                bSel.appendChild(o);
             });
-            poblacionSel.disabled = false;
+            bSel.disabled = false;
         }
     });
 }
 
 /**
- * 2. VALIDACIÓN Y PROCESAMIENTO
+ * 2. VALIDACIÓN Y ENVÍO
  */
 document.getElementById('formAlumno').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -166,32 +176,27 @@ document.getElementById('formAlumno').addEventListener('submit', function(e) {
     const nifA = document.getElementById('nif');
     const nifF = document.getElementById('fNif');
     const cp = document.getElementById('cp');
-    let esValido = true;
+    let ok = true;
 
-    // Validación de NIF (Requisito 2)
-    if (!validarFormatoNIF(nifA.value)) { nifA.setCustomValidity("Letra de NIF incorrecta"); esValido = false; } 
-    else nifA.setCustomValidity("");
+    // Validar NIFs
+    if (!validarNIF(nifA.value)) { nifA.setCustomValidity("Error"); ok = false; } else nifA.setCustomValidity("");
+    if (!validarNIF(nifF.value)) { nifF.setCustomValidity("Error"); ok = false; } else nifF.setCustomValidity("");
+    if (!/^\d{5}$/.test(cp.value)) { cp.setCustomValidity("Error"); ok = false; } else cp.setCustomValidity("");
 
-    if (!validarFormatoNIF(nifF.value)) { nifF.setCustomValidity("Letra de NIF incorrecta"); esValido = false; } 
-    else nifF.setCustomValidity("");
+    // Validar que al menos un idioma/alergia obligatorio esté marcado
+    const idsAlumno = Array.from(document.querySelectorAll('.check-alumno-ids:checked')).map(c => c.value);
+    const idsFam = Array.from(document.querySelectorAll('.check-familiar-ids:checked')).map(c => c.value);
+    const idsAcad = Array.from(document.querySelectorAll('.check-acad-ids:checked')).map(c => c.value);
 
-    // Validación de CP Numérico (Requisito 2)
-    if (!/^\d{5}$/.test(cp.value)) { cp.setCustomValidity("Debe ser numérico de 5 dígitos"); esValido = false; } 
-    else cp.setCustomValidity("");
+    if (idsAlumno.length === 0 || idsFam.length === 0 || idsAcad.length === 0) {
+        alert("Por favor, selecciona al menos un idioma en las secciones obligatorias.");
+        ok = false;
+    }
 
-    if (this.checkValidity() && esValido) {
-        const getMulti = (id) => Array.from(document.getElementById(id).selectedOptions).map(o => o.value);
-        
-        // CONSTRUCCIÓN DEL OBJETO (Requisito 3)
+    if (this.checkValidity() && ok) {
         const builder = new AlumnoBuilder();
-        const alumnoFinal = builder
-            .setDatosPersonales(
-                document.getElementById('nombre').value,
-                document.getElementById('apellidos').value,
-                nifA.value,
-                document.getElementById('lenguaMaterna').value,
-                getMulti('idiomasConocidos')
-            )
+        const alumnoObj = builder
+            .setDatosPersonales(document.getElementById('nombre').value, document.getElementById('apellidos').value, nifA.value, document.getElementById('lenguaMaterna').value, idsAlumno)
             .setFamiliar({
                 nombre: document.getElementById('fNombre').value,
                 apellidos: document.getElementById('fApellidos').value,
@@ -199,32 +204,17 @@ document.getElementById('formAlumno').addEventListener('submit', function(e) {
                 profesion: document.getElementById('fProfesion').value,
                 ciudadNac: document.getElementById('fCiudadNac').value,
                 lengua: document.getElementById('fLengua').value,
-                idiomas: getMulti('fIdiomas')
+                idiomas: idsFam
             })
-            .setDireccion(
-                document.getElementById('pais').value,
-                document.getElementById('ciudad').value,
-                document.getElementById('poblacion').value,
-                document.getElementById('direccion').value,
-                cp.value
-            )
-            .setAcademicos(
-                document.getElementById('colegio').value,
-                document.getElementById('nivelAlcanzado').value,
-                getMulti('idiomasEstudiados'),
-                document.getElementById('nivelSolicitado').value
-            )
-            .setMedicos(getMulti('alergias'), document.getElementById('medicacion').value)
+            .setDireccion(document.getElementById('pais').value, document.getElementById('ciudad').value, document.getElementById('poblacion').value, document.getElementById('direccion').value, cp.value)
+            .setAcademicos(document.getElementById('colegio').value, document.getElementById('nivelAlcanzado').value, idsAcad, document.getElementById('nivelSolicitado').value)
+            .setMedicos(Array.from(document.querySelectorAll('.check-med-ids:checked')).map(c => c.value), document.getElementById('medicacion').value)
             .build();
 
-        // 5. INTERACCIÓN (MODAL RESUMEN)
-        document.getElementById('modalBody').innerHTML = alumnoFinal.obtenerHTMLResumen();
+        document.getElementById('modalBody').innerHTML = alumnoObj.obtenerHTMLResumen();
         new bootstrap.Modal(document.getElementById('resumenModal')).show();
     }
-    
     this.classList.add('was-validated');
-    this.reportValidity();
 });
 
-// Arrancar proceso
-inicializarFormulario();
+cargarDatos();
